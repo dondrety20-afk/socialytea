@@ -3,7 +3,7 @@ from typing import Optional
 import os, secrets
 import jwt
 from pwdlib import PasswordHash
-from fastapi import FastAPI, Depends, HTTPException, Response, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Depends, HTTPException, Response, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, EmailStr, Field
@@ -147,7 +147,7 @@ def create_post(data:PostIn,u=Depends(current_user),db:Session=Depends(db)):
     p=Post(author_id=u.id,body=data.body.strip())
     db.add(p); db.commit(); db.refresh(p); return post_json(p,db,u)
 @app.get("/feed")
-def feed(u=Depends(current_user),db:Session=Depends(db),limit:int=Field(default=40,ge=1,le=100)):
+def feed(u=Depends(current_user),db:Session=Depends(db),limit:int=Query(default=40,ge=1,le=100)):
     followed=[x.following_id for x in db.query(Follow).filter_by(follower_id=u.id).all()]
     posts=db.query(Post).join(User,User.id==Post.author_id).filter(Post.removed.is_(False),User.is_banned.is_(False)).order_by(Post.created_at.desc()).limit(250).all()
     now=datetime.now(timezone.utc)
