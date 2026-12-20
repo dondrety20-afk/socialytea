@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 type User={id:number;username:string;display_name:string;bio:string;is_owner:boolean};
 type Post={id:number;body:string;created_at:string;author:User;likes:number;comments:number;liked:boolean};
-const API=import.meta.env.VITE_API_URL||"";
+const API=import.meta.env.VITE_API_URL||"/api";
 async function call(path:string,options:RequestInit={}){const r=await fetch(API+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||"Request failed");return r.status===204?null:r.json()}
 export default function App(){const [user,setUser]=useState<User|null>(null),[posts,setPosts]=useState<Post[]>([]),[tab,setTab]=useState("feed"),[error,setError]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[username,setUsername]=useState(""),[display,setDisplay]=useState(""),[invite,setInvite]=useState(new URLSearchParams(location.search).get("invite")||""),[draft,setDraft]=useState(""),[ownerData,setOwnerData]=useState<any>(null),[graph,setGraph]=useState<any>(null),[inviteLink,setInviteLink]=useState("");
 async function refresh(){try{const u=await call("/auth/me");setUser(u);setPosts(await call("/feed"))}catch{setUser(null)}}
